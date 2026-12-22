@@ -1,7 +1,7 @@
 # TCP Video Streamer
 
 > [!WARNING]
-> **Use at your own risk! You may lose video contact with drone, lose the drone, or cause an accident!**
+> **TCP Video Streamer is EXPERIMENTAL. Use at your own risk! You may lose video contact with drone, lose the drone, or cause an accident!**
 
 **[Download TCP Video Streamer 3.0.3 for Windows x64 (ZIP, 45.4 MB)](https://github.com/amgretar/tcp-video-streamer/releases/download/Initial_release/TCP.Video.Streamer.3.0.3.zip)**
 
