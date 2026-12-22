@@ -1,5 +1,8 @@
 # TCP Video Streamer
 
+> [!WARNING]
+> **Use at your own risk! You may lose video contact with drone, lose the drone, or cause an accident!**
+
 Windows x64 viewer for DJI Goggles 3. Version 3.0.3 supports Visor Native USB, Custom TCP and DJI Standard Wi-Fi. The USB profile can combine native HEVC video with symbols from the shared feed. Image adjustments affect the Diagnostics view only.
 
 ## Running the viewer
