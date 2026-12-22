@@ -1,0 +1,14 @@
+settings/
+logs/
+recordings/
+__pycache__/
+*.pyc
+*.log
+*.zip
+*.exe
+*.dll
+*.hevc
+*.mp4
+.env*
+_app/runtime/
+_app/packages/
