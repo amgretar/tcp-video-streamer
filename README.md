@@ -11,8 +11,6 @@ Windows x64 viewer for DJI Goggles 3. Version 3.0.3 supports Visor Native USB, C
 
 Use the complete TCP.Video.Streamer.3.0.3.zip distribution for playback. Extract into a writable folder and follow the [quick start](quickstart.md). Keep the aircraft disarmed during setup.
 
-## Working with this snapshot
+## Source files
 
-This repository contains application source, shader sources and bundles, artwork, stock LUTs and documentation. The launcher executable, bundled Python runtime, packages and matched GPU DLL are supplied separately in the Windows distribution. A checkout alone cannot run the viewer.
-
-For development, use a separate extracted copy of the matching distribution and overlay the tracked files there. Preserve the original release and its settings. See the [programmer's guide](programmers_guide.md) and [native build notes](_app/native/BUILD.txt). Historical workspace checks referenced in the guide are outside this snapshot.
+The Windows ZIP above includes the application source in `_app`. See the [programmer’s guide](programmers_guide.md) and `_app/native/BUILD.txt` in the extracted folder for build instructions.
