@@ -321,8 +321,10 @@ In PowerShell beside the EXE, the first command below prints help. Each subseque
 & ".\TCP_VS_debug.cmd" --native --seconds 15
 & ".\TCP_VS_debug.cmd" --osd --logs "logs\comparison"
 & ".\TCP_VS_debug.cmd" --source wifi
-& ".\TCP_VS_debug.cmd" --source tcp --host 192.168.1.50 --port 9200
+& ".\TCP_VS_debug.cmd" --source tcp --host 192.0.2.50 --port 9200
 ```
+
+Replace `192.0.2.50` with your TCP server address and `9200` with its listening port. The address is reserved for examples.
 
 ### Settings, safe paths and two different kinds of identity
 
@@ -381,7 +383,7 @@ Suppose you enabled USB OSD, changed the USB TCP port to `9191`, then selected W
   "source": "wifi",
   "profiles": {
     "usb": ["192.168.60.2", 9191, 0],
-    "tcp": ["192.168.1.50", 9200, 256]
+    "tcp": ["192.0.2.50", 9200, 256]
   },
   "osd": true,
   "framing": {
@@ -413,7 +415,7 @@ Read each row as a separate launch from this same file, with no intervening save
 | `--source usb` | USB, TCP `192.168.60.2:9191` | True | True |
 | `--native` | USB, TCP `192.168.60.2:9191` | False | False |
 | `--osd --port 9100` | USB, TCP `192.168.60.2:9100` | True | True |
-| `--source tcp` | Custom TCP, `192.168.1.50:9200` | True | False |
+| `--source tcp` | Custom TCP, `192.0.2.50:9200` | True | False |
 
 To reproduce the result in the second row, trace these steps through `preferences.py` and `main.options`.
 
@@ -424,11 +426,11 @@ To reproduce the result in the second row, trace these steps through `preference
 
 **Validation depends on the entry point.** `validate_endpoint` requires an IPv4 address string and integer port and buffer values in the ranges shown above. It checks the active endpoint and each retained profile during preferences validation. The `osd`, `details` and all six switches inside `framing` must be Booleans. The hotkey dictionary must contain exactly the nine actions, each with a unique name from `KEY_CODES`. The command line converts and checks the two numeric fields but passes `--host` through as text. A host accepted by the parser can therefore fail a later Properties save.
 
-**Migrating older files.** To reuse settings, close the viewer and copy just the earlier `settings/preferences.json` to that relative location in the new release. The program reads the file in its own directory. It does not search adjacent releases. The migration runs in memory on every load.
+**Loading preferences in 3.0.3.** To reuse settings, close the viewer and copy just a saved `settings/preferences.json` to that relative location in the new release. The program reads the file in its own directory. It does not search adjacent releases. The migration runs in memory on every load.
 
 | Earlier selection or field | How `migrate` interprets it |
 |---|---|
-| 2.9 file without `source` | Select USB. Keep its saved native host, TCP port and buffer. Either a true `osd` or a true legacy `hybrid` flag requests OSD. |
+| Missing `source` | `migrate` defaults to `usb`. It keeps the native host, TCP port and buffer. Either `osd: true` or `hybrid: true` enables the USB overlay. |
 | Earlier `source: hybrid` | Select USB with OSD on. Keep the active native TCP values. A saved hybrid profile can fill missing fields. |
 | Earlier `source: osd` | Select USB with OSD on. Discard all three old active UDP fields, even with a custom UDP port. Recover a native profile as described below. |
 | Older inactive `profiles.osd` | Drop this UDP-only profile. It has no use as a native TCP endpoint. |
@@ -1897,7 +1899,7 @@ The goggles choose the graphics in the shared stream. Their own display can use 
 
 ### Two connections on one cable
 
-In the earlier USB bench setup the PC had a DJI USB network adapter at `192.168.60.1/24` and the goggles were at `192.168.60.2`. The computer initiates both conversations.
+For a typical USB configuration, the PC uses `192.168.60.1/24` on the DJI USB network adapter and the goggles use `192.168.60.2`. The computer initiates both conversations.
 
 | | Native picture | OSD source |
 |---|---|---|
@@ -2192,9 +2194,9 @@ Imagine recording ten seconds of a 100 fps stream on a 60 Hz display. The monito
 
 Lens correction, edge correction, zoom, the four crops and the color LUT affect the display alone. The viewer adds no audio, mouse pointer, diagnostic strip, latency warning or recovery confirmation to any of these files. A clip stores a single video track. The original UDP fragments and protocol acknowledgments are absent. Entering Raw stops the recorder.
 
-**Example from an earlier 3.0 beta test.** The simulated DJI Standard Wi-Fi session `20261220-182846-997923` saved 126 pictures and reported 125 accepted display submissions with zero logged skips. The writer counted compressed access units. The display counters covered matched decoder output handled by the logger. Those totals can differ even with zero transport gaps. The totals alone cannot identify which picture accounts for the difference.
+**Example from an earlier 3.0 beta test.** The simulated DJI Standard Wi-Fi session saved 126 pictures and reported 125 accepted display submissions with zero logged skips. The writer counted compressed access units. The display counters covered matched decoder output handled by the logger. Those totals can differ even with zero transport gaps. The totals alone cannot identify which picture accounts for the difference.
 
-`Receiver.enable_recording` creates a `Recorder` for `local_path("recordings")`, the folder beside the EXE. A typical relative filename is `recordings\TCP Video Streamer 20261220-183012-345678.mkv`. The keys below are the defaults. Check the shortcut strip if you have remapped them.
+`Receiver.enable_recording` creates a `Recorder` for `local_path("recordings")`, the folder beside the EXE. A typical relative filename is `recordings\TCP Video Streamer YYYYMMDD-HHMMSS-ffffff.mkv`. The keys below are the defaults. Check the shortcut strip if you have remapped them.
 
 The default file type is Matroska, with an `.mkv` extension. A **codec** describes how to compress and reconstruct a picture. A **container** stores one or more streams with information such as track type and timing. Here Python uses PyAV and FFmpeg to **remux** the existing HEVC or H.264 stream, meaning it packages compressed data without decoding and re-encoding each picture. The container may represent headers and packet boundaries differently. Comparing the complete MKV byte for byte with the incoming transport bytes would therefore be a poor test.
 
@@ -2398,27 +2400,27 @@ The last field in the CSV, `provisional`, is a flag. A 1 marks a Wi-Fi recovery 
 
 A blank `flip_end_ms` indicates a skipped picture. The four timing fields from `draw_start_ms` through `first_to_flip_ms` are blank in that case. The `provisional` flag remains populated. Possible causes include mailbox replacement, a mode or connection change, a rejected preparation or an unsuccessful presentation. The blank fields alone cannot identify which one occurred. Missing rows are a separate issue. Inputs discarded before producing a matched output, including those lost during decoder recovery, need never reach `Log.frame()`. An ID gap alone says little about packet loss.
 
-### Worked example from a simulated 2.9 beta capture
+### Reading a native TCP row in 3.0.3
 
-Take session 1, native picture 71 in the earlier loopback capture `20261220-182620-149550`. This example uses the same frame columns as 3.0.3. The peer ran on the PC. These are real software timings with a simulated source, useful for understanding the arithmetic. The row describes 3,919 compressed bytes, three slices, a synchronized decoder and no corruption flag.
+Suppose a picture arrives in one read and the parser recognizes its end on the next read. The following illustrative `frames.csv` timestamps show how to account for the time between arrival and presentation. All times are in milliseconds.
 
-| Stage | End minus start in ms | Duration |
-|---|---|---:|
-| Read span | 698.893 − 698.893 | 0.000 ms |
-| Boundary wait | 712.784 − 698.893 | 13.891 ms |
-| Decode queue | 713.019 − 712.784 | 0.235 ms |
-| Decoder residence | 713.615 − 713.019 | 0.596 ms |
-| Ready for display | 713.696 − 713.615 | 0.081 ms |
-| Draw and present | 714.213 − 713.696 | 0.517 ms |
-| **Local total** | **714.213 − 698.893** | **15.320 ms** |
+| Stage | End field | End minus start | Duration |
+|---|---|---:|---:|
+| Read span | `last_ms` | 100.0 - 100.0 | 0.0 |
+| Boundary wait | `boundary_ms` | 110.0 - 100.0 | 10.0 |
+| Decode queue | `submit_ms` | 110.2 - 110.0 | 0.2 |
+| Decoder residence | `decoded_ms` | 111.0 - 110.2 | 0.8 |
+| Ready for display | `draw_start_ms` | 111.4 - 111.0 | 0.4 |
+| Draw and present | `flip_end_ms` | 112.0 - 111.4 | 0.6 |
+| **Local total** | `flip_end_ms` | **112.0 - 100.0** | **12.0** |
 
-The six durations add up because each interval ends where the next begins. `flip_start_ms` was 713.791. The final stage includes 0.095 ms of preparation and 0.422 ms inside the presentation call. Adding that 0.422 ms to the local total again would double-count it.
+Here `first_ms` and `last_ms` share a timestamp. The boundary wait accounts for 10 of the 12 ms. If `flip_start_ms` is 111.6, the presentation call takes 0.4 ms. The final 0.6 ms already includes that call.
 
-Why did a picture with a zero read span spend 15.320 ms in the program? The first and last bytes inherited the same read timestamp. The parser still needed evidence of a boundary from the next read. Almost 91% of the local interval elapsed during that wait. Faster drawing would have saved at most 0.517 ms on this picture. Now consider picture 72. It reached `decoded_ms = 728.889`, but the last four fields are empty. Assigning it a zero delay would artificially improve the median.
+A row with `decoded_ms` but no `flip_end_ms` has no measured presentation delay. Exclude it from the median and count it separately when investigating skipped pictures.
 
 ### Worked example from an earlier 3.0 beta Wi-Fi simulation
 
-The DJI Standard Wi-Fi capture `20261220-182846-997923` used a peer at `127.0.0.1:62885`. Traffic stayed on the PC. The recording and presentation counts in [chapter 9](#tcpv-9) came from this run. Session 1, ID 85 contained 1,957 H.264 bytes and 17 slices. Its `unread_B` was −1.
+The DJI Standard Wi-Fi capture in chapter 9 used a peer at `127.0.0.1:62885`. Traffic stayed on the PC. The recording and presentation counts in [chapter 9](#tcpv-9) came from this run. Session 1, ID 85 contained 1,957 H.264 bytes and 17 slices. Its `unread_B` was −1.
 
 | Stage | End minus start in ms | Duration |
 |---|---|---:|
@@ -2430,7 +2432,7 @@ The DJI Standard Wi-Fi capture `20261220-182846-997923` used a peer at `127.0.0.
 | Draw and present | 1166.623 − 1166.258 | 0.365 ms |
 | **Local total** | **1166.623 − 1148.495** | **18.128 ms** |
 
-Most of this interval was spent waiting for a boundary. The two worked examples use different codecs, rates and pictures. The difference between 18.128 and 15.320 ms cannot be attributed to wireless transmission. Neither loopback run used an actual radio link.
+The Wi-Fi parser spent 15.281 ms waiting for a picture boundary. This loopback simulation used no radio link. The native TCP example above illustrates the arithmetic only. To compare the two profiles on hardware, use the LED procedure below.
 
 ### Read seconds.csv as a trend
 
@@ -2606,14 +2608,9 @@ Compare the numbers with each session's **Local total** row. Applied to the earl
 Session 1 clean 125 pictures, median 17.98 ms, p95 33.44 ms
 ```
 
-Here the 2.002 s sample in `seconds.csv` showed a rolling median of 18.038 ms. The completed report includes pictures submitted after that sample. The earlier simulated 2.9 beta capture used for picture 71 produced these results.
+The rolling median at 2.002 s was 18.038 ms. The completed Wi-Fi report includes later submissions, which explains why its median can differ from the last periodic sample.
 
-```text
-Session 1 clean 113 pictures, median 15.10 ms, p95 18.30 ms
-Session 2 clean 6 pictures, median 15.05 ms, p95 69.97 ms
-```
-
-The second session has only six accepted pictures. Its p95 is the slowest of the six because the chosen rank is ⌈0.95 × 6⌉ = 6. A single slow startup picture can dominate this statistic.
+For a short session, check the sample count before interpreting p95. The script uses the nearest rank. With six accepted pictures, `ceil(0.95 * 6)` gives rank 6, so a single slow startup picture can determine p95.
 
 Investigate the largest individual values and the gaps between successful submissions as well. For example, a stopped stream can create a half-second gap with no slow picture in the percentile calculation. Check whether a Raw transition, USB fallback, reconnect or writer failure coincides with the gap. The elapsed time between native submissions alone cannot distinguish a frozen display from an interval showing fallback video.
 
@@ -2621,26 +2618,13 @@ Investigate the largest individual values and the gaps between successful submis
 
 For end-to-end video delay, film the physical LED and its monitor image together. Count **intervals** between the same transition in the two images. At 240 frames/s, each interval is 4.167 ms. If a light first appears in frame 40 and its monitor image first changes in frame 54, the estimate is (54 − 40) / 240 = 58.3 ms. Align the two targets vertically in the high-speed camera image where practical to reduce rolling-shutter bias. Repeat for both rising and falling edges. A single transition can land at a favorable or unfavorable point in a display refresh.
 
-**Historical USB bench results.** In these operator reports, “sharing on” means that the goggles' sharing option was enabled. The PC was using the USB setup. These observations predate the current DJI Standard Wi-Fi profile. The stated uncertainty for this series was **±7 ms per measurement**.
-
-| Optical interval | Configuration | Reported delay |
-|---|---|---:|
-| Camera to PC monitor | Earlier standalone shared OSD, sharing on | 85 ms |
-| Camera to PC monitor | Native picture, sharing on | 60 ms |
-| Camera to PC monitor | Native picture, sharing off | 55 ms |
-| Camera to goggles | Sharing off, USB disconnected | 40 ms |
-| Camera to goggles | Sharing off, USB connected and streaming | 40 ms |
-| Goggles screen to PC monitor | Sharing off, USB connected and streaming | 20 ms |
-
-The corrected final interval is **20 ms**. It compares when the two screens changed. Adding the two consecutive intervals gives roughly 60 ms from camera to monitor, consistent with the direct 55 ms observation at this resolution. USB transport, decoding and display scanout can overlap, so assigning all 20 ms to the cable would be misleading. The two 40 ms readings show no resolved change in the goggles. The 5 ms difference between the native measurements is smaller than the quoted single-measurement uncertainty.
-
-The earlier 85 ms measurement used the complete shared picture. Its nominal 25 ms difference from native with sharing on compares two different video paths. In 3.0.3, either USB OSD setting prefers the native picture. The earlier test predates automatic USB fallback and provides no build 3.0.3 fallback measurement. The separate DJI Standard Wi-Fi profile carries the complete shared picture over a different connection. The 85 ms observation supplies no measured delay for that network. In a later, separate test with the aircraft armed, the operator reported **40–50 ms for the hybrid camera picture**. The exact build, matched native baseline and uncertainty for that run were unspecified. The earlier ±7 ms does not automatically apply. Neither series isolates the added cost of the hybrid overlay.
+**Separate the optical measurements.** Record the 3.0.3 source, frame rate, display mode and OSD setting for each trial. Count from the physical LED to the monitor for end-to-end delay. Count from the goggles display to the monitor for the difference between screens. That difference includes display timing and cannot isolate USB transport time.
 
 For a matched **USB overlay** comparison, hold sharing **on** in the goggles, alternate only the viewer's OSD switch and use the same monitor, refresh rate, window mode, camera settings and aircraft state. Use a disarmed bench setup. Keep logging and recording consistent, measure several transitions per condition and note any freezes. Confirm the displayed path using both the status and the `USB fallback` events. Analyze fallback intervals separately so that an OSD comparison uses native video on both sides. Measure Raw and Diagnostics separately. To study **overlay delay**, film the same clearly identifiable OSD change in the goggles and on the monitor. That measures the extra screen-to-screen delay for the graphic. Measuring its absolute age also requires a time reference for the underlying telemetry event.
 
 For a **USB versus Wi-Fi** test, use a disarmed bench and log each source separately. Wait for the Wi-Fi warning to clear, keep the same physical LED and display setup, and measure each source optically. Record the actual input rates, any link retries, gaps and visible freezes alongside the distribution of LED delays. Changing profiles changes the stream the goggles supply, the codec, the transport and the local timing origin. This experiment compares complete viewing paths. Isolating just the wireless network would require a controlled source supplying the same encoded material over both transports. The Wi-Fi picture is intended for observation only. Do not use it for FPV flying.
 
-### Earlier beta 2 adjustment timing on the development PC
+### 3.0 beta 2 offscreen adjustment timing
 
 This offscreen test predates the USB overlay resize changes. The RTX 4060 test used a decoded 1440 x 1080 sample with Lens correction at 50%, Edge correction at 22% and Zoom at 100%. It timed the GPU copy and draw with Direct3D timestamps. Each cell is the median of 320 warmed, interleaved runs. The two off conditions used the same settings, and their output pixels matched exactly. The on condition used the bundled 17 x 17 x 17 Shadow lift table.
 
@@ -2946,7 +2930,7 @@ Press **P**. Check the source, IPv4 address, port and receive buffer together. E
 | Symptom | What to check |
 |---|---|
 | Settings changed after moving folders | The viewer reads `settings\preferences.json` beside the application. With the viewer closed, preserve a copy of the old file before editing or replacing it. A missing file starts with USB and OSD off. For invalid data the console can print `Cannot load settings/preferences.json. Using defaults.` Run `TCP_VS_debug.cmd` from this folder to see the reason. |
-| An old OSD choice now selects Visor Native USB | The 2.9 `osd` and `hybrid` flags and earlier 3.0 `osd` or `hybrid` source selections request the USB overlay. The old OSD-only UDP endpoint is discarded. Check the resulting **TCP** address, port and buffer. A saved USB or hybrid TCP profile can supply those values. The stock endpoint is `192.168.60.2:9100`. A previously active hybrid profile keeps its primary TCP values. |
+| A saved OSD selection opens Visor Native USB | In 3.0.3, `migrate` maps the earlier 3.0 source names `osd` and `hybrid` to USB with OSD enabled. An active hybrid profile keeps its native TCP settings. For an OSD-only profile, the viewer discards the UDP endpoint and looks for saved native TCP settings. Check the host, port and buffer in Properties. The default is `192.168.60.2:9100`. |
 | USB OSD appears after returning from Wi-Fi or Custom TCP | The USB checkbox is remembered. Only the USB profile displays it. `--source usb` honors it, `--native` turns it off and `--osd` or `--hybrid` turns it on. The old `--source osd` and `--source hybrid` aliases also turn it on. A launch override alone leaves the file unchanged. |
 | The viewer rejects a command line | Use one source selector. For example, use `--source wifi` alone for the shared picture. There is no `--demo` switch. A positional settings clip must be inside the release folder and applies only to a TCP input. |
 
@@ -3245,17 +3229,18 @@ for a, b in zip(rows, rows[1:]):
 
 **Check the source cadence first.** At 30 fps, even perfectly regular input produces intervals of 33.3 ms. The 25 ms threshold is useful for a faster source. To focus on a particular band, change the condition to `if 25 <= gap <= 40:`. Keep the wider test when looking for larger stalls.
 
-**Historical example from a simulated 2.9 beta TCP session.** This pair from the earlier [chapter 10](#tcpv-10) capture illustrates the calculation. It supplies no 3.0.3 Wi-Fi latency measurement.
+**Worked example using the 3.0.3 frame fields.** Consider two illustrative rows in the same session.
 
-```text
-session 1 ids 35 36 at ms 403.694 gap ms 48.932 reads ms 14.811 local ms 16.967 51.087
-```
+| `id` | `first_ms` | `flip_end_ms` | `first_to_flip_ms` |
+|---:|---:|---:|---:|
+| 1 | 100.0 | 112.0 | 12.0 |
+| 2 | 110.0 | 142.0 | 32.0 |
 
-The first-slice reads were 14.811 ms apart. Picture 36 spent 51.087 ms in the viewer, compared with 16.967 ms for picture 35. Their difference adds 34.120 ms to the read spacing. The sum agrees with the submission gap to within 0.001 ms of CSV rounding.
+The submissions are 30 ms apart. The first reads are only 10 ms apart. The remaining 20 ms comes from the increase in local delay, `32 - 12`. The script flags this pair at the 25 ms threshold.
 
-Look inside row 36. Drawing started at 354.789 ms and presentation began at 403.615 ms. That puts **48.826 ms** between those two calls. The presentation call itself returned at 403.694 ms, just **0.079 ms** later. Start investigating the drawing interval, including any time the thread was descheduled. These timestamps cannot identify a particular shader or measure light from the panel.
+Compare the stage durations in [chapter 10](#tcpv-10) to locate the increase. For example, if the second row has `draw_start_ms = 121.4` and `flip_start_ms = 141.6`, preparation took 20.2 ms and presentation took 0.4 ms. Investigate work and scheduling between the two draw timestamps before attributing the gap to the display.
 
-This pair occurred during startup. For steady-state tests, inspect nearby skipped rows and events, exclude reconnects, Raw transitions, USB fallback, resizing and other deliberate changes, and repeat under matched conditions. See [chapter 10](#tcpv-10) for an external measurement.
+For steady-state comparisons, check nearby skipped rows and events. Separate startup, reconnects, Raw transitions, USB fallback and resizing from uninterrupted playback.
 
 [Contents](#tcpv-contents)  ·  [Next — 13. Changing the code and rebuilding the native component](#tcpv-13)
 
