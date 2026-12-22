@@ -16,9 +16,11 @@ Extract the ZIP to a writable folder. Keep `_app` and `LUTs` beside `TCP Video S
 
 ## Wi-Fi without Visor
 
-1. Confirm live video in the goggles. Enable **Share Liveview to Mobile Device via Wi-Fi** and disconnect any phone using the feed.
-2. Join the goggles' Wi-Fi network in Windows. Stay connected even if Windows reports no internet.
-3. Open **TCP Video Streamer.exe**. Press **P**, select **DJI Standard Wi-Fi** and click **Save**. Use `192.168.2.1`, UDP port `9003` and buffer `0`.
+1. Confirm live video in the goggles and enable **Share Liveview to Mobile Device via Wi-Fi**.
+2. **If you already know the password, skip to step 4.** Otherwise, connect your iPhone to the goggles over Wi-Fi through **DJI Fly**. Wait for live video on the phone.
+3. While still connected, open **Settings > Wi-Fi** on the iPhone. Tap the **(i)** next to the goggles' network, then tap **Password**. Use Face ID, Touch ID or your passcode to reveal it. Note the network name and password.
+4. Disconnect the iPhone from the goggles. In Windows, join the same Wi-Fi network using that password. Stay connected even if Windows reports no internet.
+5. Open **TCP Video Streamer.exe**. Press **P**, select **DJI Standard Wi-Fi** and click **Save**. Use `192.168.2.1`, UDP port `9003` and buffer `0`.
 
 **Wi-Fi video has high latency. Do not use it for FPV flying.** If you see **Wi-Fi paused**, the picture and readings are stale.
 
