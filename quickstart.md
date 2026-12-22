@@ -8,7 +8,7 @@ Extract the ZIP to a writable folder. Keep `_app` and `LUTs` beside `TCP Video S
 
 ## USB with Visor
 
-1. Leave the air unit off. Power on the DJI Goggles 3 with firmware version v01.00.1600, enable the (paid) **[Visor Native Video Output](https://visor.technology/#:~:text=Native%20Video%20Output)** or similar free mod and connect them to the PC with a USB data cable.
+1. Leave the air unit off. Power on the DJI Goggles 3 with firmware version v01.00.1600, enable the (paid) **[Visor Native Video Output](https://visor.technology/#:~:text=Native%20Video%20Output)** or compatible free mod and connect them to the PC with a USB data cable.
 2. Open **TCP Video Streamer.exe**. Press **P** for Properties and select **Visor Native USB**. Use `192.168.60.2`, TCP port `9100` and buffer `0`. Leave **OSD** off and click **Save**.
 3. Power on the air unit. Move the camera and confirm the picture moves on the PC.
 
